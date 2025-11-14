@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MediLink | Encrypted Health Locker</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    body { font-family:'Poppins',sans-serif; background: linear-gradient(135deg,#e0f7fa,#e3f2fd,#ede7f6); min-height:100vh; padding:40px 0; }
+    .container { background: rgba(255,255,255,0.88); border-radius:20px; padding:32px; max-width:980px; margin:auto; box-shadow:0 10px 40px rgba(0,0,0,0.08); }
+    h2 { text-align:center; color:#007bff; margin-bottom:18px; font-weight:700; }
+    .report-card { background:#fff; border-radius:12px; padding:16px; margin-bottom:14px; box-shadow:0 4px 12px rgba(0,0,0,0.06); border-left:6px solid #007bff; }
+    .btn-primary { background: linear-gradient(90deg,#007bff,#00bcd4); border:none; }
+    .muted { color:#6b7280; font-size:14px; }
+    .no-reports { text-align:center; color:#9e9e9e; margin-top:18px; }
+    footer { text-align:center; color:#757575; margin-top:30px; }
+    .topbar { display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; gap:12px; flex-wrap:wrap; }
+    .profile-sm { display:flex; gap:12px; align-items:center; }
+    .profile-sm img { width:44px; height:44px; border-radius:50%; object-fit:cover; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <div>
+        <h2>🩺 MediLink — Encrypted Digital Health Locker</h2>
+        <p id="userGreeting" class="muted">Local demo mode (no login required)</p>
+      </div>
+      <div class="profile-sm">
+        <img id="avatar" src="user-3d-icon-png.webp" alt="avatar">
+        <button id="clearAll" class="btn btn-outline-danger btn-sm">Clear All</button>
+      </div>
+    </div>
+
+    <!-- Upload form -->
+    <form id="uploadForm">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label">Report Name</label>
+          <input id="reportName" class="form-control" required>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Hospital Name</label>
+          <input id="hospitalName" class="form-control" required>
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label">Doctor Name</label>
+          <input id="doctorName" class="form-control" required>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Treatment / Condition</label>
+          <input id="treatment" class="form-control" required>
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label">Admission Date</label>
+          <input id="admissionDate" type="date" class="form-control">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Discharge Date</label>
+          <input id="dischargeDate" type="date" class="form-control">
+        </div>
+
+        <div class="col-12">
+          <label class="form-label">Diagnosis / Notes</label>
+          <textarea id="cause" class="form-control" rows="2"></textarea>
+        </div>
+
+        <div class="col-md-8">
+          <label class="form-label">Upload File (PDF, Image)</label>
+          <input id="reportFile" type="file" accept=".pdf,.jpg,.jpeg,.png" class="form-control" required>
+        </div>
+
+        <div class="col-md-4 d-flex align-items-end">
+          <button type="submit" class="btn btn-primary w-100">Encrypt & Save</button>
+        </div>
+      </div>
+      <p class="muted mt-2">Files are <strong>encrypted in your browser</strong> and saved locally. Keep your passphrase safe — it is required to decrypt the file.</p>
+    </form>
+
+    <hr>
+
+    <h4 class="text-primary">Your Encrypted Reports</h4>
+    <div id="reportsList" class="mt-3"></div>
+  </div>
+
+  <footer>© 2025 MediLink — Local encrypted storage (no Firebase)</footer>
+
+  <script>
+    const encoder = new TextEncoder();
+    const decoder = new TextDecoder();
+
+    function randomBytes(len){ const arr=new Uint8Array(len); crypto.getRandomValues(arr); return arr; }
+    function arrayBufferToBase64(buffer){ const bytes=new Uint8Array(buffer); let binary=''; for(let i=0;i<bytes.byteLength;i++) binary+=String.fromCharCode(bytes[i]); return btoa(binary); }
+    function base64ToArrayBuffer(base64){ const binary=atob(base64); const len=binary.length; const bytes=new Uint8Array(len); for(let i=0;i<len;i++) bytes[i]=binary.charCodeAt(i); return bytes.buffer; }
+
+    async function deriveKeyFromPassphrase(passphrase, salt){
+      const passKey = await crypto.subtle.importKey('raw', encoder.encode(passphrase), {name:'PBKDF2'}, false, ['deriveKey']);
+      return await crypto.subtle.deriveKey(
+        {name:'PBKDF2', hash:'SHA-256', salt, iterations:200000},
+        passKey, {name:'AES-GCM', length:256}, false, ['encrypt','decrypt']
+      );
+    }
+
+    async function encryptArrayBuffer(buf, passphrase){
+      const salt = randomBytes(16);
+      const iv = randomBytes(12);
+      const key = await deriveKeyFromPassphrase(passphrase, salt);
+      const encrypted = await crypto.subtle.encrypt({name:'AES-GCM', iv}, key, buf);
+      return { encryptedBuffer: encrypted, salt, iv };
+    }
+
+    async function decryptArrayBuffer(encryptedBuffer, passphrase, saltBase64, ivBase64){
+      const salt = new Uint8Array(base64ToArrayBuffer(saltBase64));
+      const iv = new Uint8Array(base64ToArrayBuffer(ivBase64));
+      const key = await deriveKeyFromPassphrase(passphrase, salt);
+      return await crypto.subtle.decrypt({name:'AES-GCM', iv}, key, encryptedBuffer);
+    }
+
+    // --- Local Storage handling ---
+    const uploadForm = document.getElementById('uploadForm');
+    const reportsList = document.getElementById('reportsList');
+    const clearAll = document.getElementById('clearAll');
+
+    let reports = JSON.parse(localStorage.getItem('medilinkReports') || '[]');
+
+    uploadForm.addEventListener('submit', async e => {
+      e.preventDefault();
+      const file = document.getElementById('reportFile').files[0];
+      if (!file) return alert('Choose a file.');
+
+      const passphrase = prompt('Enter a passphrase to encrypt this file (remember it!)');
+      if (!passphrase) return alert('Cancelled — passphrase required.');
+
+      const arrayBuffer = await file.arrayBuffer();
+      const { encryptedBuffer, salt, iv } = await encryptArrayBuffer(arrayBuffer, passphrase);
+      const encryptedBase64 = arrayBufferToBase64(encryptedBuffer);
+
+      const report = {
+        id: Date.now(),
+        reportName: document.getElementById('reportName').value,
+        hospitalName: document.getElementById('hospitalName').value,
+        doctorName: document.getElementById('doctorName').value,
+        treatment: document.getElementById('treatment').value,
+        admissionDate: document.getElementById('admissionDate').value,
+        dischargeDate: document.getElementById('dischargeDate').value,
+        cause: document.getElementById('cause').value,
+        fileName: file.name,
+        fileType: file.type,
+        salt: arrayBufferToBase64(salt),
+        iv: arrayBufferToBase64(iv),
+        encryptedData: encryptedBase64
+      };
+
+      reports.unshift(report);
+      localStorage.setItem('medilinkReports', JSON.stringify(reports));
+      uploadForm.reset();
+      loadReports();
+      alert(' File encrypted & saved locally!');
+    });
+
+    clearAll.addEventListener('click', () => {
+      if(confirm('Clear all stored encrypted reports?')) {
+        localStorage.removeItem('medilinkReports');
+        reports = [];
+        loadReports();
+      }
+    });
+
+    function loadReports(){
+      reportsList.innerHTML = '';
+      if(reports.length === 0) {
+        reportsList.innerHTML = '<div class="no-reports">No reports uploaded yet.</div>';
+        return;
+      }
+
+      reports.forEach(r => {
+        const div = document.createElement('div');
+        div.className = 'report-card';
+        div.innerHTML = `
+          <div class="d-flex justify-content-between">
+            <div>
+              <h5>${r.reportName}</h5>
+              <p><strong>Hospital:</strong> ${r.hospitalName}</p>
+              <p><strong>Doctor:</strong> ${r.doctorName}</p>
+              <p><strong>Treatment:</strong> ${r.treatment}</p>
+              <p><strong>File:</strong> ${r.fileName}</p>
+            </div>
+            <div>
+              <button class="btn btn-sm btn-outline-primary mb-1" onclick="viewReport(${r.id})">View</button><br>
+              <button class="btn btn-sm btn-outline-danger" onclick="deleteReport(${r.id})">Delete</button>
+            </div>
+          </div>
+        `;
+        reportsList.appendChild(div);
+      });
+    }
+
+    window.viewReport = async (id) => {
+      const r = reports.find(x => x.id === id);
+      if(!r) return alert('Not found');
+
+      const passphrase = prompt('Enter the passphrase to decrypt:');
+      if(!passphrase) return;
+
+      try {
+        const decrypted = await decryptArrayBuffer(base64ToArrayBuffer(r.encryptedData), passphrase, r.salt, r.iv);
+        const blob = new Blob([decrypted], {type: r.fileType || 'application/octet-stream'});
+        const url = URL.createObjectURL(blob);
+        window.open(url, '_blank');
+        setTimeout(() => URL.revokeObjectURL(url), 60000);
+      } catch (err) {
+        alert('Decryption failed — wrong passphrase or corrupted file.');
+      }
+    };
+
+    window.deleteReport = (id) => {
+      if(!confirm('Delete this report?')) return;
+      reports = reports.filter(x => x.id !== id);
+      localStorage.setItem('medilinkReports', JSON.stringify(reports));
+      loadReports();
+    };
+
+    loadReports();
+  </script>
+</body>
+</html>

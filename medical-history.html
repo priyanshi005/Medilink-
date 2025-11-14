@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MediLink | Medical History</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #e8f5ff, #f7faff);
+      margin: 0;
+      padding: 40px;
+      color: #222;
+    }
+
+    .title {
+      text-align: center;
+      font-size: 32px;
+      font-weight: 600;
+      color: #004b99;
+      margin-bottom: 10px;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #555;
+      margin-bottom: 40px;
+    }
+
+    .filter {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    select {
+      padding: 8px 14px;
+      border: 1px solid #0077cc;
+      border-radius: 8px;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 30px;
+    }
+
+    .card {
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+      padding: 25px;
+      transition: all 0.3s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+    }
+
+    h3 {
+      margin-bottom: 15px;
+      color: #0066cc;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    form {
+      margin-bottom: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    input[type="date"], input[type="number"] {
+      flex: 1;
+      padding: 8px 10px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 14px;
+      transition: all 0.3s ease;
+    }
+
+    input:focus {
+      border-color: #0077cc;
+      outline: none;
+    }
+
+    button {
+      background: #0077cc;
+      border: none;
+      color: white;
+      padding: 8px 16px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 500;
+      transition: background 0.3s ease;
+    }
+
+    button:hover {
+      background: #005fa3;
+    }
+
+    canvas {
+      width: 100%;
+      height: 250px;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 40px;
+      color: #777;
+      font-size: 14px;
+    }
+  </style>
+</head>
+
+<body>
+  <h1 class="title">Medical History</h1>
+  <p class="subtitle">Track your weekly health stats and visualize your 30-day trends.</p>
+
+  <div class="filter">
+    <label for="dateFilter"><strong>Filter:</strong></label>
+    <select id="dateFilter">
+      <option value="7">Last 7 Days</option>
+      <option value="15">Last 15 Days</option>
+      <option value="30" selected>Last 30 Days</option>
+    </select>
+  </div>
+
+  <!-- 🧠 Overall Combined Chart -->
+  <div class="card" style="max-width: 1200px; margin: 0 auto 40px auto;">
+    <h3>Overall 30-Day Health Trends</h3>
+    <canvas id="overallChart"></canvas>
+  </div>
+
+  <div class="grid">
+    <!-- Sugar -->
+    <div class="card">
+      <h3>Blood Sugar (mg/dL)</h3>
+      <form id="sugarForm">
+        <input type="date" id="sugarDate" required>
+        <input type="number" id="sugarValue" placeholder="Value" required>
+        <button type="submit">Add</button>
+      </form>
+      <canvas id="sugarChart"></canvas>
+    </div>
+
+    <!-- Blood Pressure -->
+    <div class="card">
+      <h3>Blood Pressure (mmHg)</h3>
+      <form id="bpForm">
+        <input type="date" id="bpDate" required>
+        <input type="number" id="bpSys" placeholder="Systolic" required>
+        <input type="number" id="bpDia" placeholder="Diastolic" required>
+        <button type="submit">Add</button>
+      </form>
+      <canvas id="bpChart"></canvas>
+    </div>
+
+    <!-- BMI -->
+    <div class="card">
+      <h3>BMI (Body Mass Index)</h3>
+      <form id="bmiForm">
+        <input type="date" id="bmiDate" required>
+        <input type="number" id="bmiValue" placeholder="Value" required>
+        <button type="submit">Add</button>
+      </form>
+      <canvas id="bmiChart"></canvas>
+    </div>
+
+    <!-- Heart Rate -->
+    <div class="card">
+      <h3> Heart Rate (BPM)</h3>
+      <form id="hrForm">
+        <input type="date" id="hrDate" required>
+        <input type="number" id="hrValue" placeholder="Value" required>
+        <button type="submit">Add</button>
+      </form>
+      <canvas id="hrChart"></canvas>
+    </div>
+  </div>
+
+  <footer>© 2025 MediLink | Weekly Health Tracker Dashboard</footer>
+
+  <script>
+    // Generate last 30 dates
+    const today = new Date("2025-10-30");
+    const dates = [];
+    for (let i = 29; i >= 0; i--) {
+      const d = new Date(today);
+      d.setDate(today.getDate() - i);
+      const dd = String(d.getDate()).padStart(2, "0");
+      const mm = String(d.getMonth() + 1).padStart(2, "0");
+      const yy = String(d.getFullYear()).slice(-2);
+      dates.push(`${dd}/${mm}/20${yy}`);
+    }
+
+    // Random realistic data
+    const randomData = (base, variance) =>
+      Array.from({ length: 30 }, () =>
+        (base + (Math.random() - 0.5) * variance).toFixed(1)
+      );
+
+    const sugar30 = randomData(120, 20);
+    const sys30 = randomData(122, 10);
+    const dia30 = randomData(80, 6);
+    const bmi30 = randomData(22.5, 0.5);
+    const hr30 = randomData(75, 8);
+
+    // ✅ Individual data (Editable)
+    const sugarData = { dates: ["27/10/25","28/10/25","29/10/25","30/10/25"], values: [120, 135, 128, 140] };
+    const bpData = { dates: ["27/10/25","28/10/25","29/10/25","30/10/25"], sys: [120,125,118,130], dia: [80,78,76,82] };
+    const bmiData = { dates: ["27/10/25","28/10/25","29/10/25","30/10/25"], values: [22.1,22.3,22.0,22.2] };
+    const hrData = { dates: ["27/10/25","28/10/25","29/10/25","30/10/25"], values: [72,74,70,75] };
+
+    // 🧠 Overall chart
+    const ctxOverall = document.getElementById("overallChart").getContext("2d");
+    let overallChart;
+
+    function drawOverallChart(dayCount = 30) {
+      const start = 30 - dayCount;
+      const labels = dates.slice(start);
+      const data = {
+        labels,
+        datasets: [
+          { label: "Sugar", data: sugar30.slice(start), borderColor: "#ff6384", backgroundColor: "rgba(255,99,132,0.1)", tension: 0.4, fill: true },
+          { label: "Systolic BP", data: sys30.slice(start), borderColor: "#36a2eb", backgroundColor: "rgba(54,162,235,0.1)", tension: 0.4, fill: true },
+          { label: "BMI", data: bmi30.slice(start), borderColor: "#4bc0c0", backgroundColor: "rgba(75,192,192,0.1)", tension: 0.4, fill: true },
+          { label: "Heart Rate", data: hr30.slice(start), borderColor: "#ffce56", backgroundColor: "rgba(255,206,86,0.1)", tension: 0.4, fill: true },
+        ],
+      };
+      if (overallChart) overallChart.destroy();
+      overallChart = new Chart(ctxOverall, { type: "line", data, options: { plugins: { legend: { position: "top" } } } });
+    }
+
+    drawOverallChart();
+
+    // Filter Handler
+    document.getElementById("dateFilter").addEventListener("change", e => {
+      drawOverallChart(parseInt(e.target.value));
+    });
+
+    // 🧾 Individual Charts
+    const sugarChart = new Chart(document.getElementById("sugarChart"), {
+      type: "line",
+      data: { labels: sugarData.dates, datasets: [{ label: "Sugar", data: sugarData.values, borderColor: "#ff6b6b", backgroundColor: "rgba(255,107,107,0.15)", tension: 0.4, fill: true }] }
+    });
+
+    const bpChart = new Chart(document.getElementById("bpChart"), {
+      type: "bar",
+      data: { labels: bpData.dates, datasets: [{ label: "Systolic", data: bpData.sys, backgroundColor: "#0077cc" }, { label: "Diastolic", data: bpData.dia, backgroundColor: "#00aaff" }] }
+    });
+
+    const bmiChart = new Chart(document.getElementById("bmiChart"), {
+      type: "line",
+      data: { labels: bmiData.dates, datasets: [{ label: "BMI", data: bmiData.values, borderColor: "#22c55e", backgroundColor: "rgba(34,197,94,0.15)", tension: 0.4, fill: true }] }
+    });
+
+    const hrChart = new Chart(document.getElementById("hrChart"), {
+      type: "line",
+      data: { labels: hrData.dates, datasets: [{ label: "Heart Rate", data: hrData.values, borderColor: "#ff9900", backgroundColor: "rgba(255,153,0,0.15)", tension: 0.4, fill: true }] }
+    });
+
+    // Update Helper
+    function updateAll() {
+      sugarChart.update(); bpChart.update(); bmiChart.update(); hrChart.update(); drawOverallChart();
+    }
+
+    // Forms
+    document.getElementById("sugarForm").addEventListener("submit", e => {
+      e.preventDefault();
+      sugarData.dates.push(sugarDate.value);
+      sugarData.values.push(parseFloat(sugarValue.value));
+      sugarChart.update(); drawOverallChart();
+      sugarDate.value = sugarValue.value = "";
+    });
+
+    document.getElementById("bpForm").addEventListener("submit", e => {
+      e.preventDefault();
+      bpData.dates.push(bpDate.value);
+      bpData.sys.push(parseFloat(bpSys.value));
+      bpData.dia.push(parseFloat(bpDia.value));
+      bpChart.update(); drawOverallChart();
+      bpDate.value = bpSys.value = bpDia.value = "";
+    });
+
+    document.getElementById("bmiForm").addEventListener("submit", e => {
+      e.preventDefault();
+      bmiData.dates.push(bmiDate.value);
+      bmiData.values.push(parseFloat(bmiValue.value));
+      bmiChart.update(); drawOverallChart();
+      bmiDate.value = bmiValue.value = "";
+    });
+
+    document.getElementById("hrForm").addEventListener("submit", e => {
+      e.preventDefault();
+      hrData.dates.push(hrDate.value);
+      hrData.values.push(parseFloat(hrValue.value));
+      hrChart.update(); drawOverallChart();
+      hrDate.value = hrValue.value = "";
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>MediLink — Login / Sign Up</title>
+  <link href='https://cdn.jsdelivr.net/npm/boxicons@2.0.5/css/boxicons.min.css' rel='stylesheet'>
+  <style>
+    :root{--bg:#f6f8fb;--card:#ffffff;--accent:#4f46e5;--muted:#64748b}
+    *{box-sizing:border-box}
+    body{font-family:Inter,ui-sans-serif,system-ui,Segoe UI,Roboto,"Helvetica Neue",Arial;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;background:linear-gradient(180deg,#eef2ff, #f8fafc);color:#0f172a}
+    .card{width:360px;background:var(--card);padding:28px;border-radius:16px;box-shadow:0 8px 30px rgba(15,23,42,0.08)}
+    h1{font-size:20px;margin:0 0 12px}
+    p.lead{margin:0 0 18px;color:var(--muted);font-size:13px}
+    .input{width:100%;padding:10px 12px;border-radius:10px;border:1px solid #e6edf3;margin-bottom:12px;font-size:14px}
+    .btn{width:100%;padding:10px 12px;border-radius:10px;border:0;background:var(--accent);color:#fff;font-weight:600;cursor:pointer}
+    .muted{color:var(--muted);font-size:13px;margin-top:12px;text-align:center}
+    .link{color:var(--accent);cursor:pointer}
+    .small{font-size:12px;color:var(--muted)}
+    .row{display:flex;gap:8px}
+    .or{display:flex;align-items:center;gap:8px;margin:14px 0;color:var(--muted);font-size:13px}
+    .or::before,.or::after{content:'';flex:1;height:1px;background:#eef2ff;border-radius:2px}
+    .msg{padding:8px;border-radius:8px;margin:8px 0;font-size:13px}
+    .msg.error{background:#fff1f2;color:#9f1239;border:1px solid #fecaca}
+    .msg.success{background:#ecfeff;color:#065f46;border:1px solid #bbf7d0}
+    .actions{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+  </style>
+</head>
+<body>
+  <div class="card" role="main">
+    <h1 id="title">Sign in to MediLink</h1>
+    <p class="lead" id="subtitle">Access your health dashboard</p>
+
+    <div id="message" aria-live="polite"></div>
+
+    <input id="email" class="input" type="email" placeholder="Email address" autocomplete="email" />
+    <input id="password" class="input" type="password" placeholder="Password" autocomplete="current-password" />
+
+    <div class="actions">
+      <button id="submitBtn" class="btn">Sign In</button>
+      <button id="toggleBtn" class="btn" style="width:120px;background:#eef2ff;color:var(--accent);font-weight:600">Create</button>
+    </div>
+
+    <div style="display:flex;justify-content:space-between;margin-top:10px;align-items:center">
+      <a id="forgotLink" class="small link">Forgot?</a>
+      <a id="signoutLink" class="small link" style="display:none">Sign out</a>
+    </div>
+
+    <div class="or">or</div>
+    <div style="display:flex;gap:8px;">
+      <button id="googleBtn" class="input" style="cursor:pointer">Continue with Google</button>
+    </div>
+
+    <p class="muted" style="margin-top:14px">By continuing you agree to our <span class="link">Terms</span> and <span class="link">Privacy</span>.</p>
+  </div>
+
+  <!-- Firebase JS SDK (compat) -->
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-analytics-compat.js"></script>
+
+  <script>
+    // ----- REPLACE WITH YOUR FIREBASE CONFIG (already provided) -----
+    const firebaseConfig = {
+      apiKey: "AIzaSyBqj-bihr0Vmojb9CXvpcL0Hw6Z7wsfPmo",
+      authDomain: "medilink-1d48a.firebaseapp.com",
+      projectId: "medilink-1d48a",
+      storageBucket: "medilink-1d48a.firebasestorage.app",
+      messagingSenderId: "641910764341",
+      appId: "1:641910764341:web:79b0e1197efa258924927c",
+      measurementId: "G-QTVD15Q2XW"
+    };
+
+    // Initialize
+    firebase.initializeApp(firebaseConfig);
+    firebase.analytics();
+    const auth = firebase.auth();
+
+    // UI elements
+    const emailEl = document.getElementById('email');
+    const passwordEl = document.getElementById('password');
+    const submitBtn = document.getElementById('submitBtn');
+    const toggleBtn = document.getElementById('toggleBtn');
+    const messageEl = document.getElementById('message');
+    const titleEl = document.getElementById('title');
+    const subtitleEl = document.getElementById('subtitle');
+    const forgotLink = document.getElementById('forgotLink');
+    const signoutLink = document.getElementById('signoutLink');
+    const googleBtn = document.getElementById('googleBtn');
+
+    let mode = 'signin'; // or 'signup'
+
+    function showMessage(text, type='error'){
+      if(!text){ messageEl.innerHTML = ''; return }
+      const div = document.createElement('div');
+      div.className = 'msg ' + (type==='success'? 'success': 'error');
+      div.textContent = text;
+      messageEl.innerHTML = '';
+      messageEl.appendChild(div);
+    }
+
+    // toggle between sign in and sign up
+    toggleBtn.addEventListener('click', ()=>{
+      if(mode === 'signin'){
+        mode = 'signup';
+        submitBtn.textContent = 'Create account';
+        toggleBtn.textContent = 'Sign In';
+        titleEl.textContent = 'Create your MediLink account';
+        subtitleEl.textContent = 'Start storing your health records securely';
+      } else {
+        mode = 'signin';
+        submitBtn.textContent = 'Sign In';
+        toggleBtn.textContent = 'Create';
+        titleEl.textContent = 'Sign in to MediLink';
+        subtitleEl.textContent = 'Access your health dashboard';
+      }
+      showMessage('');
+    });
+
+    // forgot password
+    forgotLink.addEventListener('click', async ()=>{
+      const email = emailEl.value.trim();
+      if(!email) return showMessage('Enter your email to reset password');
+      try{
+        await auth.sendPasswordResetEmail(email);
+        showMessage('Password reset email sent — check your inbox (and spam).', 'success');
+      }catch(err){
+        showMessage(err.message || 'Could not send reset email');
+      }
+    });
+
+    // google sign-in
+    googleBtn.addEventListener('click', async ()=>{
+      const provider = new firebase.auth.GoogleAuthProvider();
+      try{
+        await auth.signInWithPopup(provider);
+        // onAuthStateChanged will handle redirect
+      }catch(err){
+        showMessage(err.message);
+      }
+    });
+
+    // submit handler
+    submitBtn.addEventListener('click', async ()=>{
+      const email = emailEl.value.trim();
+      const password = passwordEl.value;
+      if(!email || !password) return showMessage('Please enter email and password');
+      showMessage('');
+
+      try{
+        if(mode === 'signin'){
+          await auth.signInWithEmailAndPassword(email, password);
+          // user signed in — onAuthStateChanged will redirect
+        } else {
+          await auth.createUserWithEmailAndPassword(email, password);
+          showMessage('Account created! Signing you in...', 'success');
+          // you may want to send verification email
+          const user = auth.currentUser;
+          if(user && !user.emailVerified){
+            user.sendEmailVerification().catch(()=>{});
+          }
+        }
+      }catch(err){
+        showMessage(err.message || 'Authentication failed');
+      }
+    });
+
+    // sign out
+    signoutLink.addEventListener('click', async ()=>{
+      await auth.signOut();
+      showMessage('Signed out', 'success');
+    });
+
+    // observe auth state
+    auth.onAuthStateChanged(user =>{
+      if(user){
+        // user is signed in
+        showMessage('Signed in as ' + (user.email || '(no email)'), 'success');
+        // show sign out link
+        signoutLink.style.display = 'inline';
+        // Redirect to dashboard.html (create this page) — change as needed
+        setTimeout(()=>{
+          window.location.href = 'dashboard.html';
+        }, 900);
+      } else {
+        // not signed in
+        signoutLink.style.display = 'none';
+      }
+    });
+
+    // quick keyboard submit
+    [emailEl,passwordEl].forEach(el=>el.addEventListener('keydown', (e)=>{ if(e.key === 'Enter') submitBtn.click(); }));
+  </script>
+</body>
+</html>

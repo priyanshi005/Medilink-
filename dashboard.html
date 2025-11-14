@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MediLink — Dashboard</title>
+
+  <!-- Fonts & Icons -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+
+  <!-- Styles -->
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      background: #f7f9fb;
+      color: #222;
+      display: flex;
+      height: 100vh;
+    }
+
+    .dashboard {
+      display: flex;
+      width: 100%;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 230px;
+      background: #1e1f29;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      padding: 20px;
+    }
+
+    .sidebar .logo {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 30px;
+    }
+
+    .sidebar .logo .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 1.3rem;
+      font-weight: 600;
+    }
+
+    .sidebar .menu {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .sidebar .menu li {
+      margin: 15px 0;
+    }
+
+    .sidebar .menu a {
+      color: #ccc;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: 0.3s;
+    }
+
+    .sidebar .menu a:hover {
+      color: #fff;
+    }
+
+    /* Main Section */
+    .main {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px 40px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 30px;
+    }
+
+    .greeting {
+      font-size: 1.5rem;
+      font-weight: 600;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .nav-user {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+    }
+
+    /* Profile Section */
+    .profile-card {
+      display: flex;
+      align-items: center;
+      background: #fff;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+      margin-bottom: 30px;
+    }
+
+    .profile-img {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      margin-right: 20px;
+    }
+
+    /* Dashboard Grid */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      background: #fff;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+
+    .btn-solid {
+      background: #1e88e5;
+      color: #fff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .btn-solid:hover {
+      background: #1565c0;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border: 1px solid #ccc;
+      padding: 7px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .btn-ghost:hover {
+      background: #f2f2f2;
+    }
+
+    /* QR Generator Styles */
+    #qrCard .qr-form input,
+    #qrCard .qr-form textarea {
+      width: 100%;
+      padding: 8px 10px;
+      margin: 6px 0;
+      border-radius: 6px;
+      border: 1px solid #e0e0e0;
+      font-size: 0.95rem;
+      box-sizing: border-box;
+    }
+
+    #qrCard .qr-form .row {
+      display: flex;
+      gap: 10px;
+    }
+
+    #qrCard .qr-form .row input {
+      flex: 1;
+    }
+
+    #qrCard .qr-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+
+    #qrCard .qr-preview {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+
+    #qrCard #qrcode {
+      background: #fff;
+      padding: 8px;
+      border-radius: 6px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+      width: 220px;
+      height: 220px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #qrCard .qr-text textarea {
+      width: 260px;
+      resize: vertical;
+    }
+  </style>
+
+  <!-- Chart.js & QRCode.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head>
+
+<body>
+  <div class="dashboard">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="logo">
+        <div class="brand"><i class='bx bx-pulse'></i><span>MediLink</span></div>
+      </div>
+
+      <ul class="menu">
+        <li><a href="dashboard.html"><i class='bx bx-user-circle'></i>Profile</a></li>
+        <li><a href="Digi.html"><i class='bx bx-folder'></i>Digital Locker</a></li>
+        <li><a href="medical-history.html"><i class='bx bx-history'></i>Medical History</a></li>
+        <li><a href="hospitalLabFind.html"><i class='bx bx-calendar'></i>Appointments</a></li>
+        <li><a href="#"><i class='bx bx-log-out'></i>Logout</a></li>
+      </ul>
+    </aside>
+
+    <!-- Main -->
+    <main class="main">
+      <header class="topbar">
+        <h2 class="greeting">Welcome, <span id="userName">Priyanshi</span> 👋</h2>
+        <div class="topbar-right">
+          <img src="user-3d-icon-png.webp" alt="User avatar" class="nav-user">
+        </div>
+      </header>
+
+      <!-- Profile Card -->
+      <section class="profile-section">
+        <div class="profile-card">
+          <img src="user-3d-icon-png.webp" alt="User Profile" class="profile-img">
+          <div class="profile-info">
+            <h3 id="userNameDisplay">Priyanshi</h3>
+            <p><strong>Email:</strong> <span id="userEmail">priyanshi@email.com</span></p>
+            <p><strong>User ID:</strong> <span id="userId">#MLK2025</span></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Dashboard Grid -->
+      <section class="dashboard-grid">
+
+        <article class="card">
+          <h3>Digital Health Locker</h3>
+          <p>Upload and access your medical reports securely.</p>
+          <input type="file" id="fileUpload" accept=".pdf,.jpg,.png" />
+          <button class="btn-solid">Upload</button>
+        </article>
+
+        <article class="card">
+          <h3>Medical History</h3>
+          <p>No records found yet.</p>
+        </article>
+
+        <article class="card">
+          <h3>Appointments</h3>
+          <p>Track your upcoming consultations.</p>
+          <button class="btn-ghost disabled" disabled>View Schedule</button>
+        </article>
+
+        <article class="card chart-card">
+          <h3>Health Summary</h3>
+          <canvas id="healthChart" height="180"></canvas>
+        </article>
+
+        <!-- ✅ QR Generator Section -->
+        <article class="card" id="qrCard">
+          <h3>Generate Medical Info QR</h3>
+          <p>Enter basic info — the QR will contain this data (JSON).</p>
+
+          <form id="qrForm" class="qr-form" onsubmit="return false;">
+            <div class="row">
+              <input type="text" id="qr_name" placeholder="Full name" required />
+              <input type="number" id="qr_age" placeholder="Age" min="0" />
+            </div>
+            <div class="row">
+              <input type="text" id="qr_blood" placeholder="Blood group (e.g. A+)" />
+              <input type="text" id="qr_allergies" placeholder="Allergies (comma separated)" />
+            </div>
+            <div class="row">
+              <input type="text" id="qr_medications" placeholder="Current meds (comma separated)" />
+              <input type="tel" id="qr_emergency" placeholder="Emergency contact number" />
+            </div>
+
+            <label for="qr_extra">Other notes (optional)</label>
+            <textarea id="qr_extra" rows="2" placeholder="Any important notes (e.g. chronic conditions)"></textarea>
+
+            <div class="qr-actions">
+              <button id="generateQrBtn" class="btn-solid" type="button">Generate QR</button>
+              <button id="downloadQrBtn" class="btn-ghost" type="button" disabled>Download PNG</button>
+              <button id="copyDataBtn" class="btn-ghost" type="button" disabled>Copy Data</button>
+              <button id="clearQrBtn" class="btn-ghost" type="button">Clear</button>
+            </div>
+
+            <div class="qr-preview">
+              <div id="qrcode" aria-label="QR code preview"></div>
+              <div class="qr-text">
+                <label>Encoded data</label>
+                <textarea id="qrData" readonly rows="4"></textarea>
+              </div>
+            </div>
+          </form>
+        </article>
+
+      </section>
+    </main>
+  </div>
+
+  <!-- Script -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // ===== Chart Example =====
+      const ctx = document.getElementById('healthChart');
+      new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+          datasets: [{
+            label: 'Health Index',
+            data: [80, 85, 78, 82, 88, 90, 86],
+            borderWidth: 2,
+            borderColor: '#1e88e5'
+          }]
+        },
+        options: { responsive: true, scales: { y: { beginAtZero: true, max: 100 } } }
+      });
+
+      // ===== QR Generator =====
+      const qrcodeEl = document.getElementById('qrcode');
+      const generateBtn = document.getElementById('generateQrBtn');
+      const downloadBtn = document.getElementById('downloadQrBtn');
+      const copyBtn = document.getElementById('copyDataBtn');
+      const clearBtn = document.getElementById('clearQrBtn');
+      const dataTextarea = document.getElementById('qrData');
+      let qrObj = null;
+      let lastData = '';
+
+      function buildPayload() {
+        const name = document.getElementById('qr_name').value.trim();
+        const age = document.getElementById('qr_age').value.trim();
+        const blood = document.getElementById('qr_blood').value.trim();
+        const allergies = document.getElementById('qr_allergies').value.trim();
+        const meds = document.getElementById('qr_medications').value.trim();
+        const emergency = document.getElementById('qr_emergency').value.trim();
+        const notes = document.getElementById('qr_extra').value.trim();
+
+        return {
+          name: name || null,
+          age: age ? Number(age) : null,
+          bloodGroup: blood || null,
+          allergies: allergies ? allergies.split(',').map(x => x.trim()) : [],
+          medications: meds ? meds.split(',').map(x => x.trim()) : [],
+          emergencyContact: emergency || null,
+          notes: notes || null,
+          generatedAt: new Date().toISOString()
+        };
+      }
+
+      function renderQRCode(data) {
+        qrcodeEl.innerHTML = '';
+        try {
+          qrObj = new QRCode(qrcodeEl, {
+            text: data,
+            width: 220,
+            height: 220,
+            correctLevel: QRCode.CorrectLevel.H
+          });
+        } catch (e) {
+          qrcodeEl.innerHTML = '<p style="color:red">Error generating QR</p>';
+        }
+      }
+
+      generateBtn.addEventListener('click', () => {
+        const payload = buildPayload();
+        if (!payload.name) {
+          alert('Please enter your name first!');
+          return;
+        }
+        const json = JSON.stringify(payload);
+        lastData = json;
+        dataTextarea.value = json;
+        renderQRCode(json);
+        downloadBtn.disabled = false;
+        copyBtn.disabled = false;
+      });
+
+      clearBtn.addEventListener('click', () => {
+        document.getElementById('qrForm').reset();
+        qrcodeEl.innerHTML = '';
+        dataTextarea.value = '';
+        downloadBtn.disabled = true;
+        copyBtn.disabled = true;
+      });
+
+      copyBtn.addEventListener('click', async () => {
+        if (!lastData) return;
+        await navigator.clipboard.writeText(lastData);
+        copyBtn.textContent = 'Copied!';
+        setTimeout(() => copyBtn.textContent = 'Copy Data', 1200);
+      });
+
+      downloadBtn.addEventListener('click', () => {
+        const canvas = qrcodeEl.querySelector('canvas');
+        if (canvas) {
+          const url = canvas.toDataURL('image/png');
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = `medical_info_${Date.now()}.png`;
+          link.click();
+        }
+      });
+    });
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MediLink | Your Digital Health Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/scrollreveal"></script>
+
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif}
+    :root{
+      --bg:#f3f8ff;
+      --accent-1:#007bff;
+      --accent-2:#00c6ff;
+      --card-bg:rgba(255,255,255,0.85);
+      --muted:#556373;
+      --glass: rgba(255,255,255,0.6);
+    }
+    body{
+      background: linear-gradient(180deg,var(--bg),#ffffff);
+      color:#0f172a;
+      overflow-x:hidden;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      min-height:100vh;
+      position:relative;
+    }
+
+    /* HEADER */
+    header{
+      display:flex;justify-content:space-between;align-items:center;padding:22px 6%;position:fixed;left:0;right:0;top:0;
+      background: rgba(255,255,255,0.6);
+      backdrop-filter: blur(10px) saturate(120%);
+      box-shadow: 0 6px 20px rgba(5,20,60,0.06);
+      z-index:50;
+    }
+    .logo{font-size:22px;font-weight:700;color:var(--accent-1);letter-spacing:0.6px}
+    nav ul{display:flex;gap:28px;list-style:none;align-items:center}
+    nav a{color:#123; text-decoration:none; font-weight:550; transition:color .22s ease}
+    nav a:hover{color:var(--accent-1)}
+
+    /* HERO */
+    .hero{
+      display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:150px 6% 80px;position:relative;overflow:hidden;
+      min-height:520px;
+    }
+
+    /* animated decorative blob (SVG) */
+    .blob{
+      position:absolute; right:-120px; top:-80px; width:720px; height:720px; z-index:0; opacity:0.9;
+      filter: blur(28px) saturate(120%);
+      transform: translateZ(0) rotate(8deg);
+      transition:transform .3s ease;
+      pointer-events:none;
+    }
+
+    /* particles layer canvas */
+    #particles { position:absolute; inset:0; z-index:0; pointer-events:none; }
+
+    .hero-content{flex:1;min-width:320px;z-index:5;position:relative;max-width:740px}
+    .hero-text h1{
+      font-size:3rem;color:#042a4a;line-height:1.05;margin-bottom:14px;letter-spacing:-0.6px;
+      background:linear-gradient(90deg,var(--accent-1),#05a5f0,var(--accent-2));
+      -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-size:200% 100%;
+      animation: gradient-move 5s linear infinite alternate;
+    }
+    @keyframes gradient-move{0%{background-position:0%}100%{background-position:100%}}
+
+    /* shimmer highlight */
+    .hero-text h1::after{
+      content:'';display:block;height:8px;margin-top:8px;width:38%;background:linear-gradient(90deg, rgba(255,255,255,0.25), rgba(255,255,255,0)); border-radius:999px; opacity:0.6;
+      transform:translateX(-20px); animation: shimmer 3s infinite ease-in-out;
+    }
+    @keyframes shimmer{0%{transform:translateX(-40px)}50%{transform:translateX(8px)}100%{transform:translateX(-40px)}}
+
+    /* typed subtitle */
+    .subtitle{font-size:1.05rem;color:var(--muted);margin-bottom:22px;min-height:26px}
+    .typed-cursor{display:inline-block;background:var(--accent-1);width:8px;height:20px;margin-left:6px;vertical-align:middle;animation:blink 1s steps(2) infinite}
+    @keyframes blink{50%{opacity:0}}
+
+    /* hero controls */
+    .hero-cta{display:flex;gap:16px;align-items:center}
+    .btn{
+      background:linear-gradient(90deg,var(--accent-1),var(--accent-2));
+      color:white;padding:12px 22px;border-radius:12px;border:0;font-weight:700;cursor:pointer;
+      box-shadow:0 12px 30px rgba(3,102,214,0.16);transform:translateZ(0);transition:transform .22s ease, box-shadow .22s ease;
+    }
+    .btn:hover{transform:translateY(-6px);box-shadow:0 18px 40px rgba(3,102,214,0.2)}
+    .btn-ghost{background:transparent;border:1px solid rgba(3,102,214,0.12);color:var(--accent-1);padding:10px 18px;border-radius:10px;font-weight:600}
+
+    /* hero visual (image / mock) */
+    .hero-visual{flex:1;min-width:300px;display:flex;align-items:center;justify-content:center;z-index:4;position:relative}
+    .visual-card{
+      width:420px; max-width:88%; border-radius:22px; background:var(--card-bg); padding:22px; box-shadow: 0 18px 45px rgba(7,30,80,0.08);
+      transform-style:preserve-3d; transition: transform .22s ease, box-shadow .22s ease;
+      will-change: transform;
+    }
+    .visual-screenshot{
+      width:100%;border-radius:12px;display:block; transform:translateZ(20px); box-shadow: 0 8px 30px rgba(6,40,90,0.08);
+    }
+    /* small floating label */
+    .visual-badge{
+      position:absolute; left:18px; top:18px; background:linear-gradient(90deg,var(--accent-1),var(--accent-2)); color:#fff;padding:8px 12px;border-radius:999px;font-weight:700; font-size:13px;
+      box-shadow:0 10px 24px rgba(3,102,214,0.14);
+    }
+
+    /* FEATURES */
+    .features{padding:120px 6%;background:transparent;text-align:center;position:relative}
+    .features h2{font-size:2.1rem;color:#043b62;margin-bottom:40px;font-weight:700}
+    .feature-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:28px;max-width:1100px;margin:0 auto}
+    .feature-card{
+      background:var(--card-bg); padding:26px;border-radius:18px;box-shadow:0 10px 30px rgba(10,30,70,0.06);transition:transform .22s ease, box-shadow .22s ease;
+      transform-origin:center center; cursor:default;
+    }
+    .feature-card:hover{transform:translateY(-10px) scale(1.02);box-shadow:0 22px 45px rgba(5,50,120,0.09)}
+    /* tilt effect placeholder (JS) */
+    .feature-card .icon{font-size:28px;margin-bottom:12px;display:inline-block}
+    .feature-card h3{color:#0666bb;margin-bottom:8px}
+    .feature-card p{color:var(--muted);line-height:1.5}
+
+    /* Footer */
+    footer{ text-align:center;padding:28px 18px;background:linear-gradient(90deg,#053a77,#0b6fd8);color:#fff;margin-top:40px;border-top-left-radius:14px;border-top-right-radius:14px}
+    footer span{color:#ffd700;font-weight:700}
+
+    /* small responsive */
+    @media (max-width:900px){
+      .hero{padding:140px 5% 60px}
+      .hero-text h1{font-size:2.1rem}
+      .visual-card{width:320px}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">MediLink</div>
+    <nav>
+      <ul>
+        <li><a href="#home">Home</a></li>
+        <li><a href="#features">Features</a></li>
+        <li><a href="dashboard.html">Dashboard</a></li>
+        <li><a href="login.html">Sign In</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" id="home">
+      <!-- decorative animated blob (SVG) -->
+      <svg class="blob" viewBox="0 0 600 600" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <defs>
+          <linearGradient id="g1" x1="0%" x2="100%">
+            <stop offset="0%" stop-color="#007bff" stop-opacity="0.14"/>
+            <stop offset="100%" stop-color="#00c6ff" stop-opacity="0.09"/>
+          </linearGradient>
+        </defs>
+        <g transform="translate(300,300)">
+          <path id="blobPath" d="M120,-130C160,-95,177,-45,169,0C161,45,128,84,86,115C44,146,-4,169,-54,158C-104,147,-158,104,-172,55C-186,6,-160,-47,-128,-86C-96,-125,-48,-150,-2,-148C44,-146,88,-166,120,-130Z" fill="url(#g1)"></path>
+        </g>
+      </svg>
+
+      <!-- particles canvas -->
+      <canvas id="particles" width="1200" height="800"></canvas>
+
+      <div class="hero-content">
+        <div class="hero-text">
+          <h1 id="headline">Empower Your Health <br> with <span>MediLink</span></h1>
+          <div class="subtitle" id="subtitle">Your all-in-one digital health platform to <span id="typed"></span><span class="typed-cursor"></span></div>
+
+          <div class="hero-cta" style="margin-top:8px;">
+            <button class="btn" onclick="location.href='medical-history.html'">Go to Dashboard</button>
+            <button class="btn-ghost" onclick="location.href='login.html'">Sign In</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-visual" aria-hidden="true">
+        <div class="visual-card" id="visualCard">
+          <div class="visual-badge">MediLink • Preview</div>
+          <!-- mock dashboard screenshot using inline SVG for crispness -->
+          <svg class="visual-screenshot" viewBox="0 0 720 420" role="img" aria-label="Mock dashboard screenshot">
+            <defs>
+              <linearGradient id="sv1" x1="0" x2="1"><stop offset="0%" stop-color="#f2fbff"/><stop offset="100%" stop-color="#eef7ff"/></linearGradient>
+              <linearGradient id="sv2" x1="0" x2="1"><stop offset="0%" stop-color="#007bff"/><stop offset="1" stop-color="#00c6ff"/></linearGradient>
+            </defs>
+            <rect x="0" y="0" width="720" height="420" rx="12" fill="url(#sv1)"/>
+            <!-- header -->
+            <rect x="18" y="18" width="684" height="56" rx="10" fill="#fff"/>
+            <circle cx="48" cy="46" r="8" fill="#ffd166"/>
+            <rect x="74" y="32" width="120" height="10" rx="6" fill="#e6f0ff"/>
+            <!-- cards -->
+            <rect x="24" y="90" width="220" height="120" rx="10" fill="#ffffff" opacity="0.95"/>
+            <rect x="264" y="90" width="220" height="120" rx="10" fill="#ffffff" opacity="0.95"/>
+            <rect x="504" y="90" width="200" height="120" rx="10" fill="#ffffff" opacity="0.95"/>
+            <!-- chart mock -->
+            <path d="M40 260 C120 220 200 280 280 240 360 200 440 280 620 240" stroke="url(#sv2)" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="0.98"/>
+            <circle cx="40" cy="260" r="5" fill="#fff" stroke="#00a4f0" stroke-width="2"/>
+            <circle cx="620" cy="240" r="5" fill="#fff" stroke="#00a4f0" stroke-width="2"/>
+            <!-- small labels -->
+            <rect x="40" y="312" width="120" height="10" rx="6" fill="#e8f4ff"/>
+            <rect x="180" y="312" width="80" height="10" rx="6" fill="#f0fbff"/>
+            <rect x="280" y="312" width="160" height="10" rx="6" fill="#e8f4ff"/>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="features" id="features">
+      <h2>Why Choose MediLink?</h2>
+      <div class="feature-grid">
+        <div class="feature-card">
+          <div class="icon"></div>
+          <h3>Real-Time Tracking</h3>
+          <p>Get up-to-date insights on your sugar, BP, BMI, and heart rate in one dynamic dashboard.</p>
+        </div>
+        <div class="feature-card">
+          <div class="icon"></div>
+          <h3>Secure & Private</h3>
+          <p>Data is end-to-end encrypted, ensuring your reports and vitals remain safe and personal.</p>
+        </div>
+        <div class="feature-card">
+          <div class="icon"></div>
+          <h3>Smart Analytics</h3>
+          <p>Visualize weekly trends and make informed health decisions based on real data.</p>
+        </div>
+        <div class="feature-card">
+          <div class="icon"></div>
+          <h3>AI Wellness Insights</h3>
+          <p>Coming soon: Personalized suggestions powered by AI for a healthier lifestyle.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    © 2025 <span>MediLink</span> — Digital Health Dashboard | All Rights Reserved
+  </footer>
+
+  <script>
+    /* ---------- Typewriter subtitle ---------- */
+    const typedPhrases = ["visualize your vitals.", "manage health records.", "understand your trends."];
+    const typedEl = document.getElementById('typed');
+    let tIndex=0, charIndex=0;
+    function typeLoop(){
+      const current = typedPhrases[tIndex];
+      if(charIndex <= current.length){
+        typedEl.textContent = current.slice(0, charIndex);
+        charIndex++;
+        setTimeout(typeLoop, 48);
+      } else {
+        // pause then delete
+        setTimeout(()=>eraseLoop(), 900);
+      }
+    }
+    function eraseLoop(){
+      const current = typedPhrases[tIndex];
+      if(charIndex >= 0){
+        typedEl.textContent = current.slice(0, charIndex);
+        charIndex--;
+        setTimeout(eraseLoop, 26);
+      } else {
+        tIndex = (tIndex + 1) % typedPhrases.length;
+        setTimeout(typeLoop, 200);
+      }
+    }
+    // start
+    setTimeout(typeLoop, 400);
+
+    /* ---------- particles (canvas) ---------- */
+    const canvas = document.getElementById('particles');
+    const ctx = canvas.getContext('2d');
+    function resizeCanvas(){
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas);
+
+    // create floating particles
+    const particles = [];
+    const P_COUNT = Math.floor((window.innerWidth * window.innerHeight) / 90000); // scales with screen
+    for(let i=0;i<P_COUNT;i++){
+      particles.push({
+        x: Math.random()*canvas.width,
+        y: Math.random()*canvas.height,
+        r: 1 + Math.random()*3,
+        vx: (Math.random()-0.5)*0.2,
+        vy: -0.15 - Math.random()*0.2,
+        alpha: 0.08 + Math.random()*0.18,
+        drift: Math.random()*0.6
+      });
+    }
+
+    function drawParticles(){
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+      for(const p of particles){
+        p.x += p.vx + Math.sin(Date.now()/500 + p.drift)*0.15;
+        p.y += p.vy;
+        if(p.y < -20){ p.y = canvas.height + 20; p.x = Math.random()*canvas.width; }
+        if(p.x < -20) p.x = canvas.width + 20;
+        if(p.x > canvas.width + 20) p.x = -20;
+        ctx.beginPath();
+        ctx.fillStyle = 'rgba(3,102,214,'+p.alpha+')';
+        ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+        ctx.fill();
+      }
+      requestAnimationFrame(drawParticles);
+    }
+    requestAnimationFrame(drawParticles);
+
+    /* ---------- parallax on mouse move for hero visual & blob ---------- */
+    const visualCard = document.getElementById('visualCard');
+    const blob = document.querySelector('.blob');
+    const hero = document.querySelector('.hero');
+
+    hero.addEventListener('mousemove', (e)=> {
+      const rect = hero.getBoundingClientRect();
+      const cx = rect.left + rect.width/2;
+      const cy = rect.top + rect.height/2;
+      const dx = (e.clientX - cx) / rect.width;
+      const dy = (e.clientY - cy) / rect.height;
+
+      // subtle 3D tilt
+      const tiltX = dy * -6;
+      const tiltY = dx * 8;
+      visualCard.style.transform = `rotateX(${tiltX}deg) rotateY(${tiltY}deg) translateZ(0)`;
+      // blob parallax (opposite direction)
+      blob.style.transform = `translate3d(${dx * -40}px, ${dy * -40}px, 0) rotate(6deg)`;
+    });
+
+    hero.addEventListener('mouseleave', ()=>{
+      visualCard.style.transform = `rotateX(0deg) rotateY(0deg)`;
+      blob.style.transform = `translate3d(0px,0px,0px) rotate(6deg)`;
+    });
+
+    /* ---------- subtle morphing of SVG blob (animate path) ---------- */
+    (function animateBlob(){
+      const path = document.getElementById('blobPath');
+      // two simple shape variants
+      const variants = [
+        "M120,-130C160,-95,177,-45,169,0C161,45,128,84,86,115C44,146,-4,169,-54,158C-104,147,-158,104,-172,55C-186,6,-160,-47,-128,-86C-96,-125,-48,-150,-2,-148C44,-146,88,-166,120,-130Z",
+        "M140,-120C180,-70,185,-10,162,35C139,80,90,110,42,126C-6,142,-54,142,-100,121C-146,100,-190,62,-198,14C-206,-35,-188,-78,-156,-110C-124,-142,-62,-160,-6,-156C50,-152,100,-150,140,-120Z",
+        "M110,-150C150,-120,170,-70,150,-24C130,22,84,68,36,100C-12,132,-62,150,-100,128C-138,106,-160,60,-168,8C-176,-44,-162,-92,-124,-124C-86,-156,-43,-164,1,-160C45,-156,80,-170,110,-150Z"
+      ];
+      let i=0;
+      function morph(){
+        i = (i+1) % variants.length;
+        // simple approach: tween using requestAnimationFrame intermediate steps
+        const from = path.getAttribute('d');
+        const to = variants[i];
+        // crossfade by replacing; for nicer morph you'd use an SVG library but this is lightweight:
+        path.setAttribute('d', to);
+        // loop
+        setTimeout(morph, 3600);
+      }
+      setTimeout(morph, 1200);
+    })();
+
+    /* ---------- simple tilt on feature-cards using mouse ---------- */
+    document.querySelectorAll('.feature-card').forEach(card=>{
+      card.addEventListener('mousemove', (e)=>{
+        const r = card.getBoundingClientRect();
+        const px = (e.clientX - r.left) / r.width;
+        const py = (e.clientY - r.top) / r.height;
+        const rotateY = (px - 0.5) * 6; // -3..3
+        const rotateX = (py - 0.5) * -6;
+        card.style.transform = `translateY(-6px) scale(1.01) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+        card.style.boxShadow = '0 24px 60px rgba(6,40,90,0.08)';
+      });
+      card.addEventListener('mouseleave', ()=>{
+        card.style.transform = '';
+        card.style.boxShadow = '';
+      });
+    });
+
+    /* ---------- ScrollReveal for feature cards & hero (keeps your existing behavior) ---------- */
+    ScrollReveal().reveal('.hero-text', { delay: 150, origin: 'left', distance: '40px', duration: 900 });
+    ScrollReveal().reveal('.visual-card', { delay: 260, origin: 'right', distance: '40px', duration: 900 });
+    ScrollReveal().reveal('.feature-card', { interval: 120, origin: 'bottom', distance: '30px', duration: 900 });
+
+    /* ---------- accessibility: reduce motion preference ---------- */
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if(mq.matches){
+      // stop particles and animated transitions
+      particles.length = 0;
+      canvas.style.display = 'none';
+      document.querySelectorAll('[style*="animation"]').forEach(el=>{
+        el.style.animation = 'none';
+      });
+    }
+  </script>
+</body>
+</html>

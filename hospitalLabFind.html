@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MediLink | Premium Appointment</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="hospitalLabFind.css">
+  <script src="https://kit.fontawesome.com/a2e8f6b6e1.js" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header>
+  <h1>MediLink</h1>
+  <h5>Find Hospitals & Book Appointments Instantly</h5>
+</header>
+
+<div class="container-custom">
+
+  <!-- Search Section -->
+  <div class="finder-section">
+    <h3>Find Nearby Hospitals & Labs</h3>
+    <div class="search-bar">
+      <input id="place-input" type="text" placeholder="Search hospital, lab, or location...">
+      <button id="searchBtn">Search</button>
+    </div>
+    <div id="map"></div>
+  </div>
+
+  <!-- Hospital Cards Section -->
+  <div class="appointment-section">
+    <h3>Choose Hospital & Doctor</h3>
+    <div id="hospitalCards" class="d-flex flex-wrap gap-3">
+      <!-- Dynamically generated hospital cards -->
+    </div>
+
+    <!-- Appointment Details -->
+    <div id="appointmentDetails" style="display:none;" class="mt-4">
+      <h4>Confirm Your Appointment</h4>
+      <div id="appointmentSummary"></div>
+      <div id="timer" class="my-2"></div>
+      <button id="confirmBtn" class="btn btn-primary">Confirm Appointment</button>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  © 2025 MediLink | Premium Healthcare Booking
+</footer>
+
+<script async src="https://maps.googleapis.com/maps/api/js?key=AIzaSyAzMKeoGMrwc3DKi5hClzuvWLWX0JRAOmM&libraries=places&callback=initMap"></script>
+<script src="hospitalLabFind.js"></script>
+</body>
+</html>
